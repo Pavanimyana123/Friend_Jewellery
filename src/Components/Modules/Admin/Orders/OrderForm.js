@@ -71,6 +71,8 @@ function Order() {
     tax_percentage: "3 %",
     tax_amount: "",
     total_price: "",
+    item_advance_amt: "",          // NEW
+    remaining_actual_price: "",    // NEW
     remarks: "",
     delivery_date: "",
     image_url: null, // Image URL after upload
@@ -88,6 +90,7 @@ function Order() {
   const totalStonePriceSum = orders.reduce((sum, order) => sum + parseFloat(order.stone_price || 0), 0);
   const totalMakingChargeSum = orders.reduce((sum, order) => sum + parseFloat(order.total_mc || 0), 0);
   const totalTaxSum = orders.reduce((sum, order) => sum + parseFloat(order.tax_amount || 0), 0);
+  const totalAdvanceSum = orders.reduce((sum, order) => sum + parseFloat(order.item_advance_amt || 0), 0); // NEW
   const [summaryRate, setSummaryRate] = useState("");
   const [advanceFineWtAmt, setAdvanceFineWtAmt] = useState("");
   const [receiptAmt, setReceiptAmt] = useState("");
@@ -141,6 +144,14 @@ function Order() {
     setSummaryPrice(finalSummary.toFixed(2));
   }, [totalWeightSum, fineWt, summaryRate, advanceAmount, orders]);
 
+  // NEW: Auto-fill Advance section "Advance Amt" from the item advances in the Orders List
+  useEffect(() => {
+    if (totalAdvanceSum > 0) {
+      setAdvanceAmount(totalAdvanceSum.toFixed(2));
+    } else if (!location.state?.advance_amount) {
+      setAdvanceAmount("");
+    }
+  }, [totalAdvanceSum]);
 
 
   useEffect(() => {
@@ -396,6 +407,18 @@ function Order() {
     }));
   }, [formData.tax_percentage, formData.amount, formData.stone_price, formData.total_mc, formData.disscount, formData.hm_charges]);
 
+  // NEW: Remaining Actual Price = Total Price - Advance Amount (per item)
+  useEffect(() => {
+    const totalPrice = parseFloat(formData.total_price) || 0;
+    const itemAdvance = parseFloat(formData.item_advance_amt) || 0;
+    const remaining = totalPrice - itemAdvance;
+
+    setFormData((prev) => ({
+      ...prev,
+      remaining_actual_price: remaining.toFixed(2),
+    }));
+  }, [formData.total_price, formData.item_advance_amt]);
+
   const handleImageChange = (e) => {
     if (e.target.files.length > 0) {
       const file = e.target.files[0];
@@ -515,6 +538,8 @@ function Order() {
       tax_percentage: "3 %",
       tax_amount: "",
       total_price: "",
+      item_advance_amt: "",          // NEW
+      remaining_actual_price: "",    // NEW
       remarks: "",
       delivery_date: "",
       image_url: null,
@@ -756,7 +781,6 @@ function Order() {
                   </Row>
 
                   <Row>
-
                     <Col xs={12} md={6}>
                       <InputField
                         label="Date"
@@ -766,7 +790,6 @@ function Order() {
                         onChange={(e) => setSelectedDate(e.target.value)}
                       />
                     </Col>
-
                   </Row>
                   {/* <Row style={{ marginBottom: "-12px" }}>
                     <InputField label="Estimated Delivery Date" name="estimated_delivery_date" type="date" value={formData.estimated_delivery_date} onChange={handleChange} />
@@ -948,6 +971,36 @@ function Order() {
                 <Col xs={12} md={2}>
                   <InputField label="Total Price" name="total_price" value={formData.total_price} type="text" onChange={handleChange} readOnly />
                 </Col>
+
+                {/* NEW: Advance Amount (per item) */}
+                <Col xs={12} md={2}>
+                  <InputField
+                    label="Advance Amt"
+                    name="item_advance_amt"
+                    value={formData.item_advance_amt}
+                    type="text"
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      // allow empty (backspace) or numbers with up to 2 decimals
+                      if (value === "" || /^\d*\.?\d{0,2}$/.test(value)) {
+                        handleChange(e);
+                      }
+                    }}
+                  />
+                </Col>
+
+                {/* NEW: Remaining Actual Price = Total Price - Advance Amt */}
+                <Col xs={12} md={2}>
+                  <InputField
+                    label="Remaining Actual Price"
+                    name="remaining_actual_price"
+                    value={formData.remaining_actual_price}
+                    type="text"
+                    onChange={handleChange}
+                    readOnly
+                  />
+                </Col>
+
                 <Col xs={12} md={2}>
                   <InputField label="Remarks" name="remarks" value={formData.remarks} type="text" onChange={handleChange} />
                 </Col>
@@ -1071,6 +1124,7 @@ function Order() {
                   <th>Total MC</th>
                   <th>Tax Amt</th>
                   <th>Total Price</th>
+                  <th>Advance Amt</th>{/* NEW */}
                   <th>Image</th>
                   <th>Actions</th>
                 </tr>
@@ -1091,6 +1145,7 @@ function Order() {
                     <td>{order.total_mc}</td>
                     <td>{order.tax_amount}</td>
                     <td>{order.total_price}</td>
+                    <td>{order.item_advance_amt || "0.00"}</td>{/* NEW */}
                     <td>
                       {order.imagePreview ? (
                         <img
@@ -1127,6 +1182,7 @@ function Order() {
                   <td>{totalMakingChargeSum.toFixed(2)}</td>
                   <td>{totalTaxSum.toFixed(2)}</td>
                   <td>{totalPriceSum.toFixed(2)}</td>
+                  <td>{totalAdvanceSum.toFixed(2)}</td>{/* NEW */}
                   <td colSpan={2}></td>
                 </tr>
               </tbody>
@@ -1360,14 +1416,14 @@ function Order() {
                 />
               </Col>
 
-              {/* 6. Advance Amount */}
+              {/* 6. Advance Amount (auto-filled from Orders List item advances) */}
               <Col xs={12} md={4} lg={2} className="advance-input-group">
                 <label className="advance-label">Advance Amt:</label>
                 <InputField
                   name="advance_amount"
                   type="text"
                   value={advanceAmount}
-                  onChange={(e) => setAdvanceAmount(e.target.value)}
+                  readOnly
                 />
               </Col>
 
