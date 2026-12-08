@@ -71,7 +71,21 @@
   }
   
 
-  
+  /* Fix for Advance Section spacing */
+.advance-label {
+  font-weight: bold;
+  margin-bottom: 0;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+}
+
+.advance-input-group {
+  display: flex;
+  align-items: center;
+  gap: 8px; /* Space between label and input box */
+  margin-bottom: 10px;
+}
   
   /* Responsive Design */
   @media (max-width: 768px) {

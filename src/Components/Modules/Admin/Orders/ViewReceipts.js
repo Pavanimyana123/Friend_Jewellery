@@ -5,6 +5,7 @@ import { Row, Col, Modal } from "react-bootstrap";
 import "./ViewOrders.css";
 import baseURL from "../../../../Url/NodeBaseURL";
 import Navbar from "../../../Pages/Navbar/Navbar";
+import { FaTrash } from "react-icons/fa";
 
 const ViewReceipts = () => {
   const navigate = useNavigate();
@@ -16,9 +17,9 @@ const ViewReceipts = () => {
     try {
       const response = await fetch(`${baseURL}/api/receipts`);
       if (!response.ok) throw new Error("Failed to fetch receipts");
-      
+
       const result = await response.json();
-      
+
       // Handle different response formats
       let receipts = [];
       if (Array.isArray(result)) {
@@ -28,13 +29,34 @@ const ViewReceipts = () => {
       } else {
         console.warn("Unexpected API response format:", result);
       }
-      
+
       setData(receipts.reverse());
     } catch (error) {
       console.error("Error fetching receipts:", error);
       setData([]); // Ensure data is always an array
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDelete = async (receipt) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete receipt ${receipt.receipt_no}?`
+    );
+    if (!confirmed) return;
+
+    try {
+      const response = await fetch(`${baseURL}/api/receipts/${receipt.id}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) throw new Error("Failed to delete receipt");
+
+      // Refresh data after delete
+      fetchData();
+    } catch (error) {
+      console.error("Error deleting receipt:", error);
+      alert("Failed to delete receipt. Please try again.");
     }
   };
 
@@ -45,26 +67,50 @@ const ViewReceipts = () => {
   const columns = React.useMemo(
     () => [
       { Header: "Sr. No.", Cell: ({ row }) => row.index + 1 },
-      { Header: "Date", accessor: "date" },
+      // { Header: "Date", accessor: "date" }, 
+        {
+      Header: "Date",
+      accessor: "date",
+      Cell: ({ value }) => {
+        if (!value) return "";
+        const d = new Date(value);
+        if (isNaN(d.getTime())) return value; // fallback if not parseable
+        const day = String(d.getDate()).padStart(2, "0");
+        const month = String(d.getMonth() + 1).padStart(2, "0");
+        const year = d.getFullYear();
+        return `${day}-${month}-${year}`;
+      },
+    },
       { Header: "Receipt No.", accessor: "receipt_no" },
       { Header: "Mobile", accessor: "mobile" },
       { Header: "Customer", accessor: "account_name" },
       { Header: "Order No.", accessor: "order_number" },
-      { 
-        Header: "Total Amount", 
+      {
+        Header: "Total Amount",
         accessor: "total_amt",
         Cell: ({ value }) => `₹${parseFloat(value || 0).toFixed(2)}`
       },
-      { 
-        Header: "Paid Amount", 
+      {
+        Header: "Paid Amount",
         accessor: "paid_amt",
         Cell: ({ value }) => `₹${parseFloat(value || 0).toFixed(2)}`
       },
-      { 
-        Header: "Balance Amount", 
+      {
+        Header: "Balance Amount",
         accessor: "bal_amt",
         Cell: ({ value }) => `₹${parseFloat(value || 0).toFixed(2)}`
       },
+    {
+  Header: "Actions",
+  id: "actions",
+  Cell: ({ row }) => (
+    <FaTrash
+      onClick={() => handleDelete(row.original)}
+      title="Delete"
+      style={{ cursor: "pointer", color: "red", fontSize: "1rem" }}
+    />
+  ),
+},
     ],
     []
   );
@@ -83,9 +129,9 @@ const ViewReceipts = () => {
           {loading ? (
             <div>Loading receipts...</div>
           ) : (
-            <DataTable 
-              columns={columns} 
-              data={data} 
+            <DataTable
+              columns={columns}
+              data={data}
               emptyMessage="No receipts found"
             />
           )}

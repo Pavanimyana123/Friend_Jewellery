@@ -754,6 +754,20 @@ function Order() {
                       />
                     </Col>
                   </Row>
+
+                  <Row>
+
+                    <Col xs={12} md={6}>
+                      <InputField
+                        label="Date"
+                        name="date"
+                        type="date"
+                        value={selectedDate}
+                        onChange={(e) => setSelectedDate(e.target.value)}
+                      />
+                    </Col>
+
+                  </Row>
                   {/* <Row style={{ marginBottom: "-12px" }}>
                     <InputField label="Estimated Delivery Date" name="estimated_delivery_date" type="date" value={formData.estimated_delivery_date} onChange={handleChange} />
                   </Row> */}
@@ -1137,7 +1151,7 @@ function Order() {
             </Row>
           </div> */}
 
-          <div className="order-form-section mt-1">
+          {/* <div className="order-form-section mt-1">
             <h4>Advance</h4>
             <Row className="mb-3 g-2">
               <Col xs={6} md={1} className="fw-bold">Gross Wt:</Col>
@@ -1257,6 +1271,119 @@ function Order() {
 
               <Col xs={6} md={2} className="fw-bold">Balance Amount:</Col>
               <Col xs={6} md={1}>
+                <InputField
+                  name="balance_amt"
+                  type="text"
+                  value={balanceAmt}
+                  readOnly
+                />
+              </Col>
+            </Row>
+          </div> */}
+
+
+          <div className="order-form-section mt-1">
+            <h4>Advance</h4>
+            <Row className="mb-3">
+              {/* 1. Gross Wt */}
+              <Col xs={12} md={4} lg={2} className="advance-input-group">
+                <label className="advance-label">Gross Wt:</label>
+                <InputField
+                  name="advance_gross_wt"
+                  type="number"
+                  value={advanceGrossWt}
+                  onChange={(e) => {
+                    let value = e.target.value;
+                    if (value === "") {
+                      setAdvanceGrossWt(value);
+                      return;
+                    }
+                    const regex = /^\d*\.?\d{0,3}$/;
+                    if (regex.test(value)) {
+                      setAdvanceGrossWt(value);
+                    }
+                  }}
+                />
+              </Col>
+
+              {/* 2. Fine Wt */}
+              <Col xs={12} md={4} lg={2} className="advance-input-group">
+                <label className="advance-label">Fine Wt:</label>
+                <InputField
+                  name="fine_wt"
+                  type="number"
+                  value={fineWt}
+                  onChange={(e) => {
+                    let value = e.target.value;
+                    if (value === "") {
+                      setFineWt(value);
+                      return;
+                    }
+                    const regex = /^\d*\.?\d{0,3}$/;
+                    if (regex.test(value)) {
+                      setFineWt(value);
+                    }
+                  }}
+                />
+              </Col>
+
+              {/* 3. Rate */}
+              <Col xs={12} md={4} lg={2} className="advance-input-group">
+                <label className="advance-label">Rate:</label>
+                <InputField
+                  name="rate"
+                  type="text"
+                  value={summaryRate}
+                  onChange={(e) => setSummaryRate(e.target.value)}
+                />
+              </Col>
+
+              {/* 4. Advance Fine Wt Amt */}
+              <Col xs={12} md={4} lg={2} className="advance-input-group">
+                <label className="advance-label">Adv Fine Wt Amt:</label>
+                <InputField
+                  name="advance_finewt_amt"
+                  type="text"
+                  value={advanceFineWtAmt}
+                  readOnly
+                />
+              </Col>
+
+              {/* 5. Summary Price */}
+              <Col xs={12} md={4} lg={2} className="advance-input-group">
+                <label className="advance-label">Summary Price:</label>
+                <InputField
+                  name="summary_price"
+                  type="text"
+                  value={summaryPrice}
+                  readOnly
+                />
+              </Col>
+
+              {/* 6. Advance Amount */}
+              <Col xs={12} md={4} lg={2} className="advance-input-group">
+                <label className="advance-label">Advance Amt:</label>
+                <InputField
+                  name="advance_amount"
+                  type="text"
+                  value={advanceAmount}
+                  onChange={(e) => setAdvanceAmount(e.target.value)}
+                />
+              </Col>
+
+              {/* 7. Receipt Amount */}
+              <Col xs={12} md={4} lg={2} className="advance-input-group">
+                <label className="advance-label">Receipt Amt:</label>
+                <InputField
+                  name="receipt_amt"
+                  value={receiptAmt}
+                  readOnly
+                />
+              </Col>
+
+              {/* 8. Balance Amount */}
+              <Col xs={12} md={4} lg={2} className="advance-input-group">
+                <label className="advance-label">Balance Amt:</label>
                 <InputField
                   name="balance_amt"
                   type="text"

@@ -36,8 +36,93 @@ const ViewOrders = () => {
     "Delivered",
   ];
 
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     try {
+  //       const response = await fetch(`${baseURL}/api/orders`);
+  //       if (!response.ok) {
+  //         throw new Error('Failed to fetch data');
+  //       }
+  //       const result = await response.json();
+  //       const filteredByUser = result.filter(
+  //          order => order.account_id === user?.id && order.order_status !== 'Delivered'
+  //       );
+
+  //       // Prioritize "Actual Order" in case of duplicates
+  //       const uniqueOrdersMap = new Map();
+
+  //       filteredByUser.forEach(order => {
+  //         const key = `${order.order_number}_${order.actual_order_id}`;
+  //         const existing = uniqueOrdersMap.get(key);
+
+  //         // Prefer "Actual Order"
+  //         if (!existing || order.status === "Actual Order") {
+  //           uniqueOrdersMap.set(key, order);
+  //         }
+  //       });
+
+  //       const finalFilteredOrders = Array.from(uniqueOrdersMap.values());
+  //       setData(finalFilteredOrders);
+  //     } catch (error) {
+  //       console.error('Error fetching data:', error);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
+
+  //   if (user) {
+  //     fetchData();
+  //   }
+  // }, [baseURL, user]); 
+
   useEffect(() => {
-    const fetchData = async () => {
+  const fetchData = async () => {
+    if (!user?.id) {
+      setLoading(false);
+      return;
+    }
+    
+    setLoading(true);
+    try {
+      const response = await fetch(`${baseURL}/api/orders`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch data');
+      }
+      const result = await response.json();
+      const filteredByUser = result.filter(
+        order => order.account_id === user?.id && order.order_status !== 'Delivered'
+      );
+
+      // Prioritize "Actual Order" in case of duplicates
+      const uniqueOrdersMap = new Map();
+
+      filteredByUser.forEach(order => {
+        const key = `${order.order_number}_${order.actual_order_id}`;
+        const existing = uniqueOrdersMap.get(key);
+
+        // Prefer "Actual Order"
+        if (!existing || order.status === "Actual Order") {
+          uniqueOrdersMap.set(key, order);
+        }
+      });
+
+      const finalFilteredOrders = Array.from(uniqueOrdersMap.values());
+      setData(finalFilteredOrders);
+    } catch (error) {
+      console.error('Error fetching data:', error);
+      setError('Failed to load orders');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchData();
+}, [baseURL, user?.id]); // Changed dependency to user?.id instead of user 
+
+// Force refetch when component mounts (for first load)
+useEffect(() => {
+  if (user?.id) {
+    const refetchData = async () => {
       try {
         const response = await fetch(`${baseURL}/api/orders`);
         if (!response.ok) {
@@ -45,17 +130,13 @@ const ViewOrders = () => {
         }
         const result = await response.json();
         const filteredByUser = result.filter(
-           order => order.account_id === user?.id && order.order_status !== 'Delivered'
+          order => order.account_id === user?.id && order.order_status !== 'Delivered'
         );
 
-        // Prioritize "Actual Order" in case of duplicates
         const uniqueOrdersMap = new Map();
-
         filteredByUser.forEach(order => {
           const key = `${order.order_number}_${order.actual_order_id}`;
           const existing = uniqueOrdersMap.get(key);
-
-          // Prefer "Actual Order"
           if (!existing || order.status === "Actual Order") {
             uniqueOrdersMap.set(key, order);
           }
@@ -64,16 +145,15 @@ const ViewOrders = () => {
         const finalFilteredOrders = Array.from(uniqueOrdersMap.values());
         setData(finalFilteredOrders);
       } catch (error) {
-        console.error('Error fetching data:', error);
+        console.error('Error fetching data on mount:', error);
       } finally {
         setLoading(false);
       }
     };
-
-    if (user) {
-      fetchData();
-    }
-  }, [baseURL, user]);
+    
+    refetchData();
+  }
+}, []); // Empty dependency array ensures it runs once on mount
 
   useEffect(() => {
     const fetchDesignRequests = async () => {

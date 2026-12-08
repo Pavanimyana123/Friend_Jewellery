@@ -314,13 +314,23 @@ const ViewOrders = () => {
   const columns = React.useMemo(
     () => [
       { Header: 'S No.', Cell: ({ row }) => row.index + 1, id: 'sr_no' },
+      // {
+      //   Header: 'Date',
+      //   accessor: (row) => {
+      //     const date = new Date(row.date);
+      //     return date.toLocaleDateString('en-GB');
+      //   },
+      //   id: 'date', // Add an ID for the date column
+      // }, 
       {
         Header: 'Date',
-        accessor: (row) => {
-          const date = new Date(row.date);
+        accessor: 'date',
+        id: 'date',
+        Cell: ({ row }) => {
+          const date = new Date(row.original.date);
           return date.toLocaleDateString('en-GB');
         },
-        id: 'date', // Add an ID for the date column
+        sortType: (a, b) => new Date(a.original.date) - new Date(b.original.date),
       },
       {
         Header: 'Mobile',
